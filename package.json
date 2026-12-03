@@ -1,0 +1,22 @@
+{
+  "name": "duckshot",
+  "version": "0.9.3",
+  "description": "A minimalist browser arcade shooting gallery: the duck rides a track around you while your gun turns in the middle. HTML5 canvas, no dependencies.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "author": "GuerraXe",
+  "homepage": "https://guerraxe.github.io/duckshot/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/GuerraXe/duckshot.git"
+  },
+  "keywords": ["game", "arcade", "html5-canvas", "javascript", "browser-game", "shooting-gallery"],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node serve.mjs",
+    "test": "node --test"
+  }
+}

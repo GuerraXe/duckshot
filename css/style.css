@@ -1,0 +1,55 @@
+/* Page chrome only. Everything in-game is drawn on the canvas. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #040406;
+  overflow: hidden;
+}
+
+#stage {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#game {
+  display: block;
+  background: #08090d;
+  /* Display.js sets the CSS width/height to letterbox at a fixed aspect ratio. */
+  cursor: crosshair;
+  outline: none;
+}
+
+noscript {
+  color: #eee;
+  font-family: system-ui, sans-serif;
+}
+
+/* No text selection or drag ghosts from fast clicking around the canvas. */
+#stage {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Shown instead of the game when index.html is opened as a file. */
+.launch-note {
+  max-width: 640px;
+  padding: 24px;
+  color: #f4f4ef;
+  font: 16px/1.6 "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  text-align: center;
+}
+
+.launch-note code {
+  color: #ff6a3d;
+}

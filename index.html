@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DUCKSHOT</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="stage">
+    <canvas id="game" aria-label="DUCKSHOT game canvas">
+      Your browser does not support HTML Canvas.
+    </canvas>
+  </main>
+  <noscript>DUCKSHOT needs JavaScript enabled.</noscript>
+  <!-- Opened by double-click (file://): modules cannot load. Say so instead of a blank page. -->
+  <script>
+    if (location.protocol === 'file:') {
+      document.getElementById('stage').innerHTML =
+        '<p class="launch-note">DUCKSHOT has to be served over http://, not opened as a file.<br>' +
+        'In this folder run <code>node serve.mjs</code>, then open <code>http://localhost:8000</code>.<br>' +
+        '(Or <code>py -m http.server 8000</code> / <code>python3 -m http.server 8000</code>.)</p>';
+    }
+  </script>
+  <!-- ES modules: must be served over http://, not opened as file:// (see README). -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
