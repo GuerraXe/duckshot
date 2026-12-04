@@ -17,10 +17,11 @@ import { degToRad, pointOnCircle } from '../util/math.js';
  *
  * A Track carries the same field names as a mode entry in config
  * (center, trackRadius, trackWidth, arcStartDeg, arcEndDeg), so drawing
- * helpers accept either.
+ * helpers accept either. It also keeps the mode's optional `motion` tuning
+ * (per-track adjustments to the duck's movement, read by Duck), or {} if none.
  */
 export class Track {
-  constructor({ trackRadius, trackWidth, arcStartDeg, arcEndDeg }, center) {
+  constructor({ trackRadius, trackWidth, arcStartDeg, arcEndDeg, motion = {} }, center) {
     if (!(trackRadius > 0)) throw new Error('trackRadius must be positive');
     if (!(trackWidth >= 0 && trackWidth / 2 < trackRadius)) throw new Error('trackWidth must be under 2 × trackRadius');
     const span = arcEndDeg - arcStartDeg;
@@ -30,6 +31,7 @@ export class Track {
     this.arcStartDeg = arcStartDeg;
     this.arcEndDeg = arcEndDeg;
     this.center = Object.freeze({ x: center.x, y: center.y });
+    this.motion = Object.freeze({ ...motion });
     Object.freeze(this);
   }
 

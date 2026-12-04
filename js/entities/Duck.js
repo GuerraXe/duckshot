@@ -26,6 +26,7 @@ export class Duck {
     this.level = level;
     this.motion = new DuckMotion(config.motion, profileAt(config, level), rng);
     this.facing = 1; // 1 = faces right on screen, -1 = left
+    this.speedScale = 1; // the current track's speed multiplier (set in update)
   }
 
   /** Changes the difficulty level; the movement adapts smoothly. */
@@ -35,20 +36,27 @@ export class Duck {
     this.motion.setProfile(profileAt(this.config, level));
   }
 
-  /** Signed speed along the track in px/s (+ = clockwise). */
+  /** Signed speed along the track in px/s (+ = clockwise), as seen on screen. */
   get velocity() {
-    return this.motion.velocity;
+    return this.motion.velocity * this.speedScale;
   }
 
   /** `track` is a Track (js/geometry/Track.js). */
   update(dt, track) {
     // Snap onto this track first (covers switching modes on the menu).
     this.angleDeg = track.constrain(this.angleDeg);
+    // Per-track tuning (the mode's `motion` in config): a speed multiplier and
+    // its own coverage fraction. DuckMotion works in unscaled px/s, so its
+    // coverage distance is divided by the same scale.
+    const tune = track.motion ?? {};
+    this.speedScale = tune.speedScale ?? 1;
+    this.motion.burstScale = tune.burstScale ?? 1;
     // Coverage: no mid-track turn-around before most of the track is covered.
     const lengthPx = (track.spanDeg * Math.PI * track.trackRadius) / 180;
-    this.motion.minReverseTravel = lengthPx * (this.config.motion.reverseAfterTrackFraction ?? 0);
+    const fraction = tune.reverseAfterTrackFraction ?? this.config.motion.reverseAfterTrackFraction ?? 0;
+    this.motion.minReverseTravel = (lengthPx * fraction) / this.speedScale;
 
-    const v = this.motion.update(dt);
+    const v = this.motion.update(dt) * this.speedScale;
     const dir = v >= 0 ? 1 : -1;
     const distPx = Math.abs(v) * dt;
     if (distPx > 0) {
@@ -60,7 +68,7 @@ export class Duck {
     // Face the way it is travelling on screen. Keep the last facing when it is
     // nearly stopped (mid turn-around) or moving straight up or down, so it
     // turns once, cleanly, instead of flickering.
-    const vNow = this.motion.velocity;
+    const vNow = this.velocity;
     if (Math.abs(vNow) > 8) {
       const dx = -Math.sin(degToRad(this.angleDeg)) * Math.sign(vNow);
       if (Math.abs(dx) > 0.05) this.facing = dx > 0 ? 1 : -1;

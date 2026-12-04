@@ -173,6 +173,32 @@ for (const trackId of ['fullCircle', 'halfShell']) {
   });
 }
 
+test('Half-Shell duck is as hard to track as the Full Circle one: same angular speed, real mid-arch turn-arounds', () => {
+  const stats = (trackId, level) => {
+    const track = trackFor(trackId);
+    let deg = 0;
+    let midTurns = 0;
+    const secs = 120;
+    for (const seed of [1, 2, 3]) {
+      const duck = new Duck(CONFIG, { level, rng: seeded(seed) });
+      const start = duck.motion._start.bind(duck.motion);
+      duck.motion._start = (p) => { if (p === 'reverse') midTurns++; start(p); };
+      for (let i = 0; i < secs * 60; i++) {
+        duck.update(DT, track);
+        deg += ((Math.abs(duck.velocity) * DT) / track.trackRadius) * (180 / Math.PI);
+      }
+    }
+    return { degPerSec: deg / (3 * secs), midPer10s: (midTurns / (3 * secs)) * 10 };
+  };
+  for (const level of [0, 3]) {
+    const ring = stats('fullCircle', level);
+    const arch = stats('halfShell', level);
+    const ratio = arch.degPerSec / ring.degPerSec;
+    assert.ok(ratio > 0.85 && ratio < 1.2, `level ${level}: arch ${arch.degPerSec.toFixed(0)}°/s vs ring ${ring.degPerSec.toFixed(0)}°/s`);
+    assert.ok(arch.midPer10s >= ring.midPer10s * 0.8, `level ${level}: arch mid-track turns ${arch.midPer10s.toFixed(2)} vs ring ${ring.midPer10s.toFixed(2)} per 10s`);
+  }
+});
+
 test('the duck never turns round mid-track before covering most of it', () => {
   const track = trackFor('fullCircle');
   const duck = new Duck(CONFIG, { level: 3, rng: seeded(5) });

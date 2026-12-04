@@ -13,6 +13,7 @@ import { PlayScreen } from '../js/screens/PlayScreen.js';
 import { PauseScreen } from '../js/screens/PauseScreen.js';
 import { ResultsScreen } from '../js/screens/ResultsScreen.js';
 import { MenuScreen } from '../js/screens/MenuScreen.js';
+import { ControlsScreen, CONTROL_ROWS } from '../js/screens/ControlsScreen.js';
 
 const DT = 1 / CONFIG.loop.updatesPerSecond;
 
@@ -95,13 +96,16 @@ test('weapon reserve: a partial reserve gives a partial magazine', () => {
   assert.equal(w.ammo, 3);
 });
 
-test('weapon reserve: topping up a part-full magazine only takes what is missing', () => {
+test('weapon reserve: no top-ups; a part-full magazine cannot reload, an empty one takes a full load', () => {
   const w = new Weapon({ capacity: 6, reloadSec: 0.8, reserve: 10 });
   w.fire(); w.fire();
-  w.reload();
+  assert.equal(w.reload(), false, 'rounds left: refused even with reserve');
+  assert.equal(w.reserve, 10);
+  while (w.fire());
+  assert.equal(w.reload(), true);
   for (let t = 0; t < 1; t += DT) w.update(DT);
   assert.equal(w.ammo, 6);
-  assert.equal(w.reserve, 8);
+  assert.equal(w.reserve, 4);
 });
 
 test('precision: consecutive hits multiply points up to the cap; a miss resets', () => {
@@ -336,11 +340,11 @@ test('main menu: GAME item cycles modes; TIME item shows only for Timed', () => 
   const g = makeGame('endless');
   g.screens.change('menu'); g.screens.flush();
   const menu = g.screens.top.menu;
-  assert.equal(menu.visible.length, 4, 'PLAY, GAME, TRACK, SOUND');
+  assert.equal(menu.visible.length, 5, 'PLAY, GAME, TRACK, SOUND, CONTROLS');
   menu.selected = 1;
   g.step((inp) => inp.press('right'));
   assert.equal(g.state.gameModeId, 'timed');
-  assert.equal(menu.visible.length, 5, 'TIME appears');
+  assert.equal(menu.visible.length, 6, 'TIME appears');
   menu.selected = 3;
   const before = g.state.timeLimit;
   g.step((inp) => inp.press('right'));
@@ -348,5 +352,25 @@ test('main menu: GAME item cycles modes; TIME item shows only for Timed', () => 
   menu.selected = 1;
   g.step((inp) => inp.press('right'));
   assert.equal(g.state.gameModeId, 'precision');
-  assert.equal(menu.visible.length, 4);
+  assert.equal(menu.visible.length, 5);
+});
+
+test('main menu: CONTROLS opens the how-to-play overlay; Esc or BACK returns to the menu', () => {
+  const g = makeGame('endless');
+  g.screens.register('controls', new ControlsScreen(g));
+  g.screens.change('menu'); g.screens.flush();
+  const menu = g.screens.top.menu;
+  const labels = menu.visible.map((it) => (typeof it.label === 'function' ? it.label() : it.label));
+  assert.equal(labels.at(-1), 'CONTROLS');
+  menu.selected = labels.length - 1;
+  g.step((inp) => inp.press('confirm'));
+  assert.equal(g.screens.top.name, 'controls');
+  assert.equal(g.state.status, Status.MENU, 'still on the menu, not playing');
+  g.step((inp) => inp.press('pause'));
+  assert.equal(g.screens.top.name, 'menu');
+  menu.selected = labels.length - 1;
+  g.step((inp) => inp.press('confirm'));
+  g.step((inp) => inp.press('confirm')); // BACK
+  assert.equal(g.screens.top.name, 'menu');
+  assert.ok(CONTROL_ROWS.some(([keys, action]) => keys.includes('R') && /empty/i.test(action)), 'explains the reload rule');
 });

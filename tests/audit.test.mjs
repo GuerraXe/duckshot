@@ -412,11 +412,29 @@ test('every shot spends exactly one round; no pellet leaves an empty or reloadin
   assert.ok(play(g).pellets.count + g.state.misses + g.state.hits <= inFlight);
 });
 
+for (const gameMode of ['endless', 'timed', 'precision']) {
+  test(`${gameMode}: right click and R do nothing while the magazine holds rounds`, () => {
+    const g = makeGame({ gameMode });
+    const sounds = [];
+    g.sound = { play: (name) => { sounds.push(name); return true; }, muted: false };
+    const w = play(g).weapon;
+    for (let shots = 0; !w.empty; shots++) {
+      g.step((inp) => { inp.mouseRightPressed = true; });
+      g.step((inp) => { inp.press('reload'); });
+      assert.equal(w.reloading, false, `${w.ammo} rounds left: no reload`);
+      g.step((inp) => { inp.mousePressed = true; });
+    }
+    assert.deepEqual(sounds.filter((n) => n === 'reload' || n === 'dry'), [], 'no reload sound, no dry click');
+    g.step((inp) => { inp.mouseRightPressed = true; });
+    assert.equal(w.reloading, true, 'empty: reload starts');
+  });
+}
+
 test('reload spam (right click + R every step) cannot restart, extend or double a reload', () => {
   const g = makeGame();
   const sounds = [];
   g.sound = { play: (name) => { sounds.push(name); return true; }, muted: false };
-  g.step((inp) => { inp.mousePressed = true; });
+  while (!play(g).weapon.empty) g.step((inp) => { inp.mousePressed = true; }); // reload needs an empty magazine
   g.step((inp) => { inp.mouseRightPressed = true; inp.press('reload'); });
   let steps = 1;
   while (play(g).weapon.reloading) {

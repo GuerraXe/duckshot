@@ -2,6 +2,22 @@
 
 All notable changes to DUCKSHOT. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.9.4] - 2026-12-04
+
+### Added
+- **CONTROLS on the main menu** opens a how-to-play overlay listing every
+  control and the basic rules. Esc or BACK closes it.
+
+### Changed
+- **Reload only with an empty magazine**, in every game mode. Right click or
+  R with rounds left does nothing.
+- **The Half-Shell duck is as hard to hit as the Full Circle one.** Before, it
+  was about 35% slower in degrees per second (aiming is by angle and the arch
+  is bigger) and mostly ping-ponged between the ends. Modes can now carry a
+  `motion` tuning block: Half-Shell uses `speedScale: 1.6`,
+  `reverseAfterTrackFraction: 0.3` and `burstScale: 0.9` (dashes a hair
+  slower).
+
 ## [0.9.3] - 2026-12-03
 
 ### Changed

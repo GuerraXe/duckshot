@@ -20,7 +20,7 @@ function deepFreeze(obj) {
 export const CONFIG = deepFreeze({
   game: {
     title: 'DUCKSHOT',
-    version: '0.9.3',
+    version: '0.9.4',
   },
 
   // Logical resolution. All drawing uses these coordinates; Display scales the
@@ -157,6 +157,15 @@ export const CONFIG = deepFreeze({
       // The gun's sweep is the arch itself (Aim reads it from the Track), so it
       // reaches exactly the two ends: 180° to 360°.
       aim: { homeDeg: 270 },
+      // Per-track duck movement tuning, so the arch plays like the ring:
+      //   speedScale  aiming is by angle, and this arch's radius is 1.6× the
+      //               ring's, so 1.6× the px/s gives the same degrees per
+      //               second (unscaled it was ~35% slower to track).
+      //   reverseAfterTrackFraction  the arch ends already turn the duck, so
+      //               allow mid-arch turn-arounds sooner (default 0.75), or it
+      //               just ping-pongs end to end and you can camp an end.
+      //   burstScale  the dashes (and the speed cap) only, a hair slower.
+      motion: { speedScale: 1.6, reverseAfterTrackFraction: 0.3, burstScale: 0.9 },
       showcase: { trackRadius: 400, trackWidth: 40 },
     },
   },
@@ -186,7 +195,8 @@ export const CONFIG = deepFreeze({
   },
 
   // The magazine (systems/Weapon.js). Left click spends one round; an empty
-  // gun does not fire. Right click (or R) reloads at any ammo count: the
+  // gun does not fire. Right click (or R) reloads, only once the magazine is
+  // empty (rounds left = the press does nothing, in every game mode): the
   // pointer spins a full turn on its pivot and the magazine refills to
   // `capacity` when the spin ends. No shots while it spins; more reload
   // presses are ignored until it is done.
@@ -221,7 +231,8 @@ export const CONFIG = deepFreeze({
   // the pattern's acceleration per second, and eases into its target, so
   // every change of speed or direction is a visible slow-down or speed-up.
   // On an arch the duck also turns at each end. All speeds are pixels per
-  // second along the track, so they feel the same on every track size.
+  // second along the track; a mode's `motion.speedScale` multiplies them for
+  // that track (aiming is by angle, so a bigger track needs more px/s).
   motion: {
     burstSec: { min: 0.3, max: 0.6 }, // how long a burst lasts
     ease: 5,             // 1/s: how softly velocity settles onto its target

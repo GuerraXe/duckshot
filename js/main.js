@@ -8,6 +8,7 @@ import { MenuScreen } from './screens/MenuScreen.js';
 import { PlayScreen } from './screens/PlayScreen.js';
 import { PauseScreen } from './screens/PauseScreen.js';
 import { ResultsScreen } from './screens/ResultsScreen.js';
+import { ControlsScreen } from './screens/ControlsScreen.js';
 
 const canvas = document.getElementById('game');
 const game = new Game(canvas, CONFIG);
@@ -16,6 +17,7 @@ game.screens.register('menu', new MenuScreen(game));
 game.screens.register('play', new PlayScreen(game));
 game.screens.register('pause', new PauseScreen(game));
 game.screens.register('results', new ResultsScreen(game));
+game.screens.register('controls', new ControlsScreen(game));
 
 // Dev shortcuts: ?mode=halfShell picks a track, ?game=timed (endless,
 // precision) a game mode, ?time=30 the Timed clock, ?screen=play skips the menu,

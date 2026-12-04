@@ -218,7 +218,9 @@ test('on the arch, the duck turns back at the ends and keeps its speed there', (
       bounces++;
       assert.ok(Math.abs(Math.abs(duck.velocity) - Math.abs(before)) < 60, 'bounce keeps speed (within one step of easing)');
       const atEnd = Math.min(duck.angleDeg - t.arcStartDeg, t.arcEndDeg - duck.angleDeg);
-      assert.ok(atEnd < 2, `bounced at ${duck.angleDeg}°, not at an end`);
+      const fastest = Math.max(Math.abs(before), Math.abs(duck.velocity));
+      const frameDeg = ((fastest * DT) / t.trackRadius) * (180 / Math.PI); // one step of travel
+      assert.ok(atEnd <= frameDeg + 1e-9, `bounced at ${duck.angleDeg}°, not at an end`);
     }
   }
   assert.ok(bounces >= 2, `bounced off the ends ${bounces} times`);

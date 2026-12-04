@@ -1,6 +1,6 @@
 {
   "name": "duckshot",
-  "version": "0.9.3",
+  "version": "0.9.4",
   "description": "A minimalist browser arcade shooting gallery: the duck rides a track around you while your gun turns in the middle. HTML5 canvas, no dependencies.",
   "private": true,
   "type": "module",

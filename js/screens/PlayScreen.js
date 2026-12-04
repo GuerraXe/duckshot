@@ -27,7 +27,8 @@ import { pointOnCircle, degToRad } from '../util/math.js';
  *
  * Ammunition (systems/Weapon.js, owned by GameState): six rounds; each pellet
  * spends one and an empty gun does not fire (the ammo row flashes instead).
- * Right click (or R) reloads at any count: the pointer winds back, whips a
+ * Right click (or R) reloads, only once the magazine is empty (a press with
+ * rounds left does nothing, in every game mode): the pointer winds back, whips a
  * full turn on its pivot with after-images and an accent ring sweeping round
  * it, overshoots, snaps home, and the magazine pops full. No shots while it
  * spins; more reload presses are ignored; the duck keeps moving throughout.
@@ -169,9 +170,13 @@ export class PlayScreen extends Screen {
     }
   }
 
-  /** Starts a reload; a press that cannot reload (no reserve left) clicks dry. */
+  /**
+   * Starts a reload. Only an empty magazine can be reloaded: a press with
+   * rounds left does nothing. A press that cannot reload an empty magazine
+   * (no reserve left) clicks dry.
+   */
   _reload() {
-    if (this.weapon.reloading) return;
+    if (this.weapon.reloading || !this.weapon.empty) return;
     if (this.weapon.reload()) this.sound.play('reload', { sec: this.weapon.reloadSec });
     else this.sound.play('dry');
   }
@@ -315,7 +320,7 @@ export class PlayScreen extends Screen {
     const m = this.duck.motion;
     const s = this.state;
     drawText(ctx, this.config,
-      `level ${level.toFixed(2)} ${profileAt(this.config, level).name} | ${m.pattern} | ${Math.round(m.velocity)} px/s`
+      `level ${level.toFixed(2)} ${profileAt(this.config, level).name} | ${m.pattern} | ${Math.round(this.duck.velocity)} px/s`
         + ` | shots ${s.shotsFired} hits ${s.hits} in flight ${this.pellets.count}`
         + ` | ammo ${s.ammo}${this.weapon.reloading ? ` reload ${this.weapon.reloadProgress.toFixed(2)}` : ''}`,
       10, this.config.canvas.height - 30, { size: 14, align: 'left', baseline: 'bottom', color: this.config.colors.accent });

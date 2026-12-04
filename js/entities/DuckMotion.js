@@ -51,6 +51,7 @@ export class DuckMotion {
     this.sinceReverse = Infinity;
     this.travelSinceReverse = Infinity; // px covered since the last turn-around
     this.minReverseTravel = 0;          // set by Duck from the track length
+    this.burstScale = 1;                // set by Duck from the track's tuning: scales burstSpeed (and the cap)
     this.pattern = Pattern.CRUISE;
     this._start(Pattern.CRUISE);
   }
@@ -83,7 +84,7 @@ export class DuckMotion {
     const flutter = this.pattern === Pattern.BURST
       ? 1
       : 1 + p.wobble * (0.6 * Math.sin(this.wobblePhase) + 0.4 * Math.sin(2.37 * this.wobblePhase + 1.3));
-    const cap = p.burstSpeed;
+    const cap = p.burstSpeed * this.burstScale;
     const target = Math.min(this.targetSpeed * flutter, cap) * this.dir;
 
     const diff = target - this.velocity;
@@ -137,7 +138,7 @@ export class DuckMotion {
         duration *= 0.6;
         break;
       case Pattern.BURST:
-        this.targetSpeed = p.burstSpeed;
+        this.targetSpeed = p.burstSpeed * this.burstScale;
         this.accel = p.burstAccel;
         this.sinceBurst = 0;
         this.timeLeft = this._between(m.burstSec);

@@ -8,6 +8,8 @@ import { Weapon, reloadSpinDeg } from '../js/systems/Weapon.js';
 
 const DT = 1 / CONFIG.loop.updatesPerSecond;
 const gun = () => new Weapon({ capacity: CONFIG.weapon.capacity, reloadSec: CONFIG.weapon.reloadSec });
+/** Fires until the magazine is empty (the only time a reload is allowed). */
+const emptyIt = (w) => { while (w.fire()); return w; };
 
 /** Steps the weapon for `sec` seconds; returns how many steps reported a refill. */
 function run(w, sec) {
@@ -48,32 +50,36 @@ test('reload refills to six only when the animation finishes (~0.8 s)', () => {
   assert.equal(w.reloading, false);
 });
 
-test('reload can start with rounds left, even a full magazine', () => {
+test('reload is refused while the magazine holds any round, a full one included', () => {
   const w = gun();
-  w.fire(); w.fire();
-  assert.equal(w.reload(), true);
+  assert.equal(w.canReload, false);
+  assert.equal(w.reload(), false, 'full magazine: refused');
+  for (let left = 5; left >= 1; left--) {
+    w.fire();
+    assert.equal(w.ammo, left);
+    assert.equal(w.reload(), false, `${left} rounds left: refused`);
+    assert.equal(w.reloading, false);
+  }
+  w.fire();
+  assert.equal(w.canReload, true);
+  assert.equal(w.reload(), true, 'empty: allowed');
   run(w, 1);
   assert.equal(w.ammo, 6);
-  assert.equal(w.reload(), true, 'full magazine: still allowed');
-  run(w, 1);
-  assert.equal(w.ammo, 6, 'never over capacity');
 });
 
-test('no shots while reloading, even with rounds in the magazine', () => {
-  const w = gun();
-  w.fire();
+test('no shots while reloading', () => {
+  const w = emptyIt(gun());
   w.reload();
   run(w, 0.4);
   assert.equal(w.canFire, false);
   assert.equal(w.fire(), false);
-  assert.equal(w.ammo, 5, 'a refused shot spends nothing');
+  assert.equal(w.ammo, 0, 'a refused shot spends nothing');
   run(w, 0.5);
   assert.equal(w.fire(), true, 'fires again once the reload is done');
 });
 
 test('more reload presses neither restart nor extend the reload', () => {
-  const w = gun();
-  w.fire();
+  const w = emptyIt(gun());
   w.reload();
   let refillAt = null;
   for (let i = 1; i <= 120 && refillAt === null; i++) {
@@ -100,6 +106,7 @@ test('reload spin: starts at 0, winds back, whips a full turn, lands exactly on 
 test('the spin is a pure function of reload progress; idle weapon has no spin', () => {
   const w = gun();
   assert.equal(w.spinDeg, 0);
+  emptyIt(w);
   w.reload();
   run(w, 0.4);
   assert.ok(Math.abs(w.spinDeg - reloadSpinDeg(0.4 / 0.8)) < 1, 'matches the curve');

@@ -28,8 +28,8 @@ in the browser.
 - **Keyboard aiming.** W and D turn the gun. The pellet flies in a straight
   line at a set speed, so you have to lead the duck. A hit counts only when a
   pellet physically touches it.
-- **A six-round magazine.** Reloading spins the gun on its pivot, and you
-  can't shoot or turn while it spins.
+- **A six-round magazine.** You can only reload once it is empty. Reloading
+  spins the gun on its pivot, and you can't shoot or turn while it spins.
 - **Three game modes:** Endless, Timed (30 s to 2 min) and Precision (30
   rounds; hits in a row multiply, and accuracy pays a bonus).
 - **Results screen** with hits, shots, accuracy and best streak, plus your
@@ -79,11 +79,12 @@ node --test           # or: npm test
 |---|---|
 | Turn the gun left / right | Hold **W** / **D** (the mouse does not aim) |
 | Fire | Left click |
-| Reload | Right click / **R** (the gun is locked while it reloads) |
+| Reload | Right click / **R**, only with an empty magazine (the gun is locked while it reloads) |
 | Pause / resume | **Esc** / **P** (also pauses itself if the window loses focus) |
 | Mute / unmute | **N** (any screen) |
 | Menu: choose / change / select | ↑ ↓ (W S) / ← → (A D) / Enter, Space or click |
 | Volume | ← → on the SOUND menu item |
+| How to play | **CONTROLS** on the main menu (Esc or BACK closes it) |
 | End run (while paused) | END RUN item; **M** goes to the main menu without recording the run |
 | Results | **R** replay, **M** main menu |
 | Debug readout + duck hitbox | **F3** |
@@ -94,8 +95,9 @@ node --test           # or: npm test
    **TIME**, then **PLAY**. Your choices are remembered.
 2. Turn the gun with W and D, and lead the duck: pellets take time to reach
    the track.
-3. Watch your magazine (top right). Reload with a right click when it runs
-   low. You can't turn or shoot during the spin.
+3. Watch your magazine (top right). When it is empty, reload with a right
+   click (or R); with rounds left, reloading does nothing. You can't turn or
+   shoot during the spin.
 4. Every round ends on the results screen: **Timed** when the clock runs out,
    **Precision** when your last round lands, and **Endless** when you choose
    END RUN from the pause menu.
@@ -108,7 +110,7 @@ node --test           # or: npm test
 
 ## Status
 
-**v0.9.3.** The game is complete and playable: both tracks, all three game
+**v0.9.4.** The game is complete and playable: both tracks, all three game
 modes, the results screen, sound and feedback. 137 automated tests cover the
 geometry, duck movement, aiming, collision, the weapon, game modes, screens,
 sound and effects. See [CHANGELOG.md](CHANGELOG.md) for the history.
@@ -223,7 +225,14 @@ The target comes from a sequence of short **patterns**:
 A small two-sine wobble on the cruising speed stops it from looking mechanical.
 Guards keep it readable: every pattern lasts at least `motion.minHoldSec`
 (bursts excepted), and bursts and reversals have cooldowns. On the Half-Shell
-arch the duck also bounces back at each end at its current speed. Every move
+arch the duck also bounces back at each end at its current speed.
+
+**Per-track tuning.** A mode in `config.js` can carry a `motion` block. The
+Half-Shell arch has a larger radius than the ring, and aiming is by angle, so
+it sets `speedScale: 1.6` (the same degrees per second as the ring),
+`reverseAfterTrackFraction: 0.3` (it turns mid-arch instead of just
+ping-ponging between the ends) and `burstScale: 0.9` (its dashes are a hair
+slower). Every move
 still goes through `Track.advance`, so the duck cannot leave its track.
 
 **Difficulty** lives in `config.js` under `difficulty.levels`: Easy, Normal,
@@ -307,8 +316,8 @@ round (`state.weapon`, with `state.ammo` reading its count). Numbers live in
 - **Magazine:** six rounds. Each left click that fires spends one. With the
   magazine empty, a click fires nothing: the big ammo count and the spent
   rounds flash the accent, and a pulsing RIGHT CLICK RELOAD prompt shows.
-- **Reload:** right click (or R), at any ammo count, a full magazine included.
-  It lasts 0.8 s and refills the magazine to six **at the end**, never
+- **Reload:** right click (or R), only when the magazine is empty, in every
+  game mode; with rounds left the press does nothing. It lasts 0.8 s and refills the magazine to six **at the end**, never
   part-way. While it runs the gun cannot shoot and further reload presses are
   ignored (they do not restart or stretch it). The duck keeps moving.
 - **The spin:** the pointer winds back about 24°, whips forward through a
@@ -468,9 +477,10 @@ Duckshot/
     │   └── GameState.js    Live game data: status, mode, score, ammo, time, best scores
     ├── screens/
     │   ├── Screen.js       Base class with the lifecycle hooks
-    │   ├── MenuScreen.js   Title over the selected track, PLAY, GAME, TRACK, TIME, best score
+    │   ├── MenuScreen.js   Title over the selected track, PLAY, GAME, TRACK, TIME, SOUND, CONTROLS, best score
     │   ├── PlayScreen.js   Track, duck, turning pointer, aim line, pellets, scoring, HUD, round end
     │   ├── PauseScreen.js  Overlay: resume, end run, sound, main menu
+    │   ├── ControlsScreen.js How-to-play overlay from the main menu: controls and tips
     │   └── ResultsScreen.js End-of-round overlay: score, hits, shots, accuracy, replay, menu
     ├── ui/
     │   └── MenuList.js     Reusable keyboard and mouse menu (main and pause menus)

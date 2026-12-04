@@ -11,8 +11,9 @@ import { formatClock } from '../systems/GameModes.js';
  * dim with the white duck riding it, so the menu previews the track.
  *
  * Items: PLAY, GAME (Endless / Timed / Precision), TRACK (Full Circle /
- * Half-Shell), for Timed only TIME (the clock length), and SOUND (volume
- * with ←→, on/off with Enter or a click).
+ * Half-Shell), for Timed only TIME (the clock length), SOUND (volume
+ * with ←→, on/off with Enter or a click), and CONTROLS (opens the how-to-play
+ * overlay, ControlsScreen).
  */
 export class MenuScreen extends Screen {
   constructor(game) {
@@ -28,8 +29,9 @@ export class MenuScreen extends Screen {
         hidden: () => this.state.gameModeId !== 'timed',
       },
       this.soundMenuItem(),
+      { label: 'CONTROLS', onActivate: () => this.screens.push('controls') },
     ], {
-      x: cx, y: 300, spacing: 44, height: 40, width: 480, size: 22,
+      x: cx, y: 290, spacing: 40, height: 36, width: 480, size: 22,
       onFeedback: (kind, dir) => this.menuSound(kind, dir),
     });
     this.duck = new Duck(this.config);

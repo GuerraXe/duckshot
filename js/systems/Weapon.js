@@ -3,7 +3,8 @@
  *
  *   fire      takes one round. Refused (returns false) while the magazine is
  *             empty or a reload is running; nothing is spent then.
- *   reload    starts the reload: allowed at any ammo count, full included.
+ *   reload    starts the reload: allowed ONLY when the magazine is empty
+ *             (in every game mode); a request with rounds left is refused.
  *             While it runs, further reload requests are ignored: they never
  *             restart, extend or cancel it.
  *   update    advances a running reload; when it has run reloadSec, the
@@ -79,13 +80,17 @@ export class Weapon {
     return true;
   }
 
+  /** True when a reload request would start one now: empty magazine, not already reloading, rounds in reserve. */
+  get canReload() {
+    return !this.reloading && this.ammo === 0 && !(this.limited && this.reserve === 0);
+  }
+
   /**
-   * Begins a reload. Returns true if one started (false if one was already
-   * running, or the reserve is empty).
+   * Begins a reload. Returns true if one started (false if the magazine
+   * still holds rounds, one was already running, or the reserve is empty).
    */
   reload() {
-    if (this.reloading) return false;
-    if (this.limited && this.reserve === 0) return false;
+    if (!this.canReload) return false;
     this.reloading = true;
     this.reloadElapsed = 0;
     return true;
